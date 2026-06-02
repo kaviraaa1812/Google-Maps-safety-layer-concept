@@ -1,0 +1,18 @@
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Operating System Files
+Thumbs.db
+db.ini
+ehthumbs.db
+ehthumbs_vista.db
+.DS_Store
+
+# Log files
+*.log

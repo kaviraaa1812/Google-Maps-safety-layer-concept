@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Maps Clone - Ahmedabad (Safety Route Enhanced)</title>
+    
+    <!-- MapLibre GL JS -->
+    <script src='https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js'></script>
+    <link href='https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css' rel='stylesheet' />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="map"></div>
+
+    <div id="ui-layer">
+        
+        <!-- Main Search Panel -->
+        <div class="search-panel" id="search-panel">
+            <div class="search-container">
+                <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <input type="text" id="main-search-input" class="search-input" placeholder="Search Google Maps Clone">
+                <button class="icon-btn search-btn" id="main-search-btn" aria-label="Search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <div class="divider"></div>
+                <!-- Directions toggle button -->
+                <button class="icon-btn directions-toggle-btn" id="directions-toggle-btn" aria-label="Directions">
+                    <i class="fa-solid fa-diamond-turn-right" style="color: #1a73e8; font-size: 20px;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar / Hamburger Menu -->
+        <div class="sidebar closed" id="sidebar">
+            <div class="sidebar-header">
+                <h2 style="font-size: 18px; font-weight: 500; color: #202124;">Menu</h2>
+                <button class="icon-btn" id="close-sidebar-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar-content">
+                <ul class="sidebar-menu">
+                    <li id="menu-report-area"><i class="fa-solid fa-flag"></i> Report Area</li>
+                    <li id="menu-suggest-patrol" style="display: none;"><i class="fa-solid fa-building-shield"></i> Suggest Additional Patrolling</li>
+                    <li><i class="fa-solid fa-clock-rotate-left"></i> Your Timeline</li>
+                    <li><i class="fa-solid fa-bookmark"></i> Saved</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Collapsible Directions Panel -->
+        <div class="directions-panel closed" id="directions-panel">
+            <div class="directions-top">
+                <button class="icon-btn back-btn" id="close-directions-btn" style="color: #fff;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="directions-inputs">
+                    <div class="input-row">
+                        <i class="fa-regular fa-circle-dot" style="color: #fff; font-size: 14px;"></i>
+                        <input type="text" id="start-input" placeholder="Choose starting point...">
+                    </div>
+                    <div class="input-row">
+                        <i class="fa-solid fa-location-dot" style="color: #ea4335; font-size: 14px;"></i>
+                        <input type="text" id="end-input" placeholder="Choose destination...">
+                    </div>
+                </div>
+                <button class="icon-btn swap-btn" id="swap-btn" style="color: #fff;">
+                    <i class="fa-solid fa-arrow-up-arrow-down"></i>
+                </button>
+            </div>
+            
+            <div class="directions-body">
+                <div class="route-options-container">
+                    <button class="route-option-chip" id="prefer-main-roads-btn" aria-label="Prefer Main Roads" title="Prioritize wider primary roads and major connectors">
+                        <i class="fa-solid fa-road"></i>
+                        <span>Prefer Main Roads</span>
+                    </button>
+                </div>
+
+                <button id="get-directions-btn" class="primary-btn">Get Directions</button>
+                
+                <div id="route-info" class="route-info" style="display: none;">
+                    <div class="route-summary" id="route-summary">
+                        <h2 id="route-time">-- min</h2>
+                        <p id="route-distance" class="route-distance">-- km</p>
+                    </div>
+                    <!-- Safety Note inserted here dynamically if active -->
+                    <div id="safety-route-note"></div>
+                    <!-- Prefer Main Roads Note inserted here dynamically if active -->
+                    <div id="main-roads-route-note"></div>
+                    <div id="route-instructions" class="route-instructions"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Right Controls (Safety Mode) -->
+        <div class="top-right-controls">
+            <button class="safety-toggle-btn" id="safety-toggle-btn" aria-label="Safety Route Mode" title="Toggle Safety Route Mode">
+                <div class="safety-toggle-content">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span class="safety-toggle-label">Safety On</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Notification Popup -->
+        <div class="safety-notification" id="safety-notification">
+            <h4 id="safety-notify-title">Safety Route Mode On</h4>
+            <p id="safety-notify-desc">Routes are now optimized using safety-related indicators.</p>
+            <small id="safety-notify-sub">Reports are temporary, moderated, confidence-based, and do not label areas as dangerous.</small>
+        </div>
+
+        <!-- Exit Safety Notification Popup -->
+        <div class="safety-notification" id="safety-exit-notification">
+            <h4 style="color: #1a73e8; font-size: 14px; margin-bottom: 5px;">Safety Mode Disabled</h4>
+            <p style="font-size: 13px; color: #3c4043; line-height: 1.4; margin-bottom: 6px;">Safety Mode is designed to support awareness-based routing and not to label areas as dangerous.</p>
+            <small style="font-size: 11px; color: #70757a;">Community feedback helps improve routing quality over time.</small>
+        </div>
+
+        <!-- Reporting Modal -->
+        <div class="report-modal" id="report-modal" style="display: none;">
+            <div class="report-modal-header">
+                <h3 style="font-size: 16px; font-weight: 500; color: #202124;">Report Area</h3>
+                <button class="icon-btn" id="close-report-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="report-modal-body">
+                <p style="margin-bottom: 0px; font-size: 13px; color: #5f6368;">Mark an area for community awareness.</p>
+                <select id="report-type" class="report-input">
+                    <option value="Community concern">Community concern</option>
+                    <option value="Limited visibility">Limited visibility</option>
+                    <option value="Low activity area">Low activity area</option>
+                    <option value="Additional caution suggested">Additional caution suggested</option>
+                    <option value="Infrastructure concern">Infrastructure concern</option>
+                    <option value="Repeated community reports">Repeated community reports</option>
+                </select>
+                <textarea id="report-desc" class="report-input" placeholder="Short description..." rows="3"></textarea>
+                <select id="report-time" class="report-input">
+                    <option value="Night (8 PM - 5 AM)">Night (8 PM - 5 AM)</option>
+                    <option value="Daytime">Daytime</option>
+                    <option value="Anytime">Anytime</option>
+                </select>
+                <div class="report-helpers" style="font-size: 11px; color: #70757a; line-height: 1.4; margin-top: -5px;">
+                    Reports are reviewed and temporarily influence safety-aware routing. <br>False or abusive reports may lose visibility.
+                </div>
+                <button id="submit-report-btn" class="primary-btn" style="margin-top: 5px; border-bottom: none; border: 1px solid #dadce0; border-radius: 4px;">Submit Report</button>
+            </div>
+        </div>
+
+        <!-- Suggest Patrolling Modal -->
+        <div class="report-modal" id="patrol-modal" style="display: none;">
+            <div class="report-modal-header">
+                <h3 style="font-size: 16px; font-weight: 500; color: #202124;">Suggest Additional Patrolling</h3>
+                <button class="icon-btn" id="close-patrol-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="report-modal-body">
+                <input type="text" id="patrol-area-input" class="report-input" placeholder="Type area (e.g., Vasna, Sarangpur)..." style="margin-bottom: 2px;">
+                <select id="patrol-reason" class="report-input">
+                    <option value="Repeated community concern">Repeated community concern</option>
+                    <option value="Limited nighttime visibility">Limited nighttime visibility</option>
+                    <option value="Low activity area">Low activity area</option>
+                    <option value="Repeated infrastructure complaints">Repeated infrastructure complaints</option>
+                    <option value="Additional monitoring suggested">Additional monitoring suggested</option>
+                </select>
+                <textarea id="patrol-desc" class="report-input" placeholder="Optional text..." rows="2"></textarea>
+                <button id="submit-patrol-btn" class="primary-btn" style="margin-top: 5px; border-bottom: none; border: 1px solid #dadce0; border-radius: 4px;">Submit Suggestion</button>
+            </div>
+        </div>
+
+        <!-- Bottom Right Map Controls -->
+        <div class="controls-container">
+            <button class="control-btn my-location-btn" id="my-location-btn" aria-label="Locate Me">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+            <div class="zoom-controls">
+                <button class="control-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button class="control-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="safetyMode.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
