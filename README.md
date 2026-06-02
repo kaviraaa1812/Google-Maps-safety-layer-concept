@@ -47,7 +47,29 @@ This proposal is designed around four key ethical UX/UI principles:
 *   Uses a **confidence meter** requiring multi-user confirmations before reports become visible to others, mitigating false reports and bias.
 
 ---
+## 🛠️ Key Features & Interactive Prototype Tools
 
+The high-fidelity prototype implements several interactive features designed to demonstrate how safety metrics function in a consumer map ecosystem:
+
+### 1. Contextual "Report Area" Tool
+*   Allows users to report street-level conditions on the fly (e.g., *Broken Streetlights*, *Blocked Sidewalks*, or *Low Pedestrian Activity*).
+*   Enables mapping of real-time environmental attributes directly onto the local street layer.
+
+### 🛡️ 2. Dynamic "Suggest Additional Patrolling"
+*   Integrates a civic feedback button allowing citizens to recommend areas that require increased patrol visibility.
+*   Shows how municipal planning and law enforcement can partner with live navigation telemetry.
+
+### 🛣️ 3. "Preferred Main Roads" Routing
+*   The safety routing algorithm automatically filters out narrow paths and unlit secondary corridors.
+*   Prioritizes major, highly-trafficked arterial roads so users remain on main transit highways.
+
+### 🌓 4. Toggleable "Safety Feature Layer"
+*   A dedicated layer switch that reveals the safety indexes of routes directly on the screen.
+*   Enables visual comparisons between the standard "Fastest" route and the "Safety Enhanced" route.
+
+### 📊 5. Active Safety Reports Visibility
+*   Provides an interface to view active reports on the map, including confidence ratings.
+*   Shows a clear count of local reports in specific areas so users can review the credibility of crowd-sourced data before travelling.
 ## 🛠️ Architecture & Tech Stack
 
 This project is built purely with lightweight, vanilla web technologies for lightning-fast loads and high accessibility:
@@ -59,32 +81,6 @@ This project is built purely with lightweight, vanilla web technologies for ligh
 *   **Icons**: FontAwesome 6 + Google Fonts (Roboto).
 
 ---
-
-## 💻 Running the Prototype Locally
-
-If you want to modify or run the code on your local machine:
-
-1.  **Clone the Repository**:
-    ```bash
-    git clone https://github.com/kaviraaa1812/Google-Maps-safety-layer-concept.git
-    cd Google-Maps-safety-layer-concept
-    ```
-
-2.  **Start a Local Server**:
-    *   If you have Python installed:
-        ```bash
-        python -m http.server 3000
-        ```
-    *   If you have Node/npm installed:
-        ```bash
-        npx http-server -p 3000
-        ```
-
-3.  **Open in Browser**:
-    Navigate to `http://localhost:3000` in your web browser.
-
----
-
 ## ✉️ Feedback & Collaboration
 
 This is a design and functional concept exploring how next-generation consumer maps can prioritize human well-being. If you are a UX researcher, product designer, or map engineer interested in developing this concept globally, feel free to open an issue or pull request!
